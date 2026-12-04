@@ -37,7 +37,7 @@ I am a developer focused on building user-friendly, visually appealing, and high
 - Responsive, mobile-friendly portfolio layout
 - Modern glassmorphism-inspired UI with gradient accents
 - Smooth animations and micro-interactions powered by Framer Motion
-- December-only snowfall that gently settles over portfolio text
+- December-only continuous snowfall
 - Structured content architecture for easy updates and maintenance
 - Performance-oriented frontend setup with Vite and React
 

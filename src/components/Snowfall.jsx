@@ -91,12 +91,5 @@ export default function Snowfall() {
 
   if (!isDecember) return null;
 
-  return (
-    <>
-      <canvas ref={canvasRef} className="snowfall-canvas" aria-hidden="true" />
-      <div className="santa-flyby" aria-hidden="true">
-        🦌🦌🎅🛷
-      </div>
-    </>
-  );
+  return <canvas ref={canvasRef} className="snowfall-canvas" aria-hidden="true" />;
 }
