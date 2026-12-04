@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar";
 import ThemeCursor from "./components/ThemeCursor";
+import Snowfall from "./components/Snowfall";
 import ScrollProgress from "./components/ScrollProgress";
 import Footer from "./components/Footer";
 import Hero from "./sections/Hero";
@@ -38,6 +39,7 @@ export default function App() {
         {/* Footer */}
         <Footer />
       </div>
+      <Snowfall />
     </div>
   );
 }
