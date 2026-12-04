@@ -36,10 +36,9 @@ export default function Snowfall() {
   const [isDecember] = useState(() => new Date().getMonth() === 11);
 
   useEffect(() => {
-    if (!isDecember || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return undefined;
-    }
+    if (!isDecember) return undefined;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = canvasRef.current;
     const context = canvas.getContext("2d");
     if (!context) return undefined;
@@ -57,11 +56,24 @@ export default function Snowfall() {
       x: Math.random() * width,
       y: startInView ? Math.random() * height : -Math.random() * 40,
       radius: 1 + Math.random() * 1.6,
-      speed: 22 + Math.random() * 34,
-      drift: -7 + Math.random() * 14,
+      speed: reducedMotion ? 12 + Math.random() * 12 : 22 + Math.random() * 34,
+      drift: reducedMotion ? -2 + Math.random() * 4 : -7 + Math.random() * 14,
       opacity: 0.45 + Math.random() * 0.5,
       landedAt: null,
     });
+
+    const paintFlakes = () => {
+      context.clearRect(0, 0, width, height);
+      for (const flake of flakes) {
+        context.beginPath();
+        context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        context.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+        context.shadowColor = "rgba(80, 148, 160, 0.55)";
+        context.shadowBlur = 5;
+        context.fill();
+      }
+      context.shadowBlur = 0;
+    };
 
     const resize = () => {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -71,9 +83,11 @@ export default function Snowfall() {
       canvas.height = height * pixelRatio;
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-      const flakeCount = Math.min(90, Math.max(28, Math.round(width / 20)));
-      flakes = Array.from({ length: flakeCount }, () => createFlake(true));
       textRects = getVisibleTextRects();
+      const flakeCount = reducedMotion
+        ? Math.min(24, Math.max(16, Math.round(width / 60)))
+        : Math.min(90, Math.max(28, Math.round(width / 20)));
+      flakes = Array.from({ length: flakeCount }, () => createFlake(true));
     };
 
     const refreshTextRects = () => {
@@ -91,7 +105,6 @@ export default function Snowfall() {
       lastFrameTime = time;
       if (time - lastTextScan > 1000) refreshTextRects();
 
-      context.clearRect(0, 0, width, height);
       flakes = flakes.filter((flake) => {
         if (flake.landedAt !== null) {
           if (time - flake.landedAt < 2600) {
@@ -123,17 +136,12 @@ export default function Snowfall() {
         return flake.y < height + 5;
       });
 
-      for (const flake of flakes) {
-        context.beginPath();
-        context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
-        context.shadowColor = "rgba(80, 148, 160, 0.55)";
-        context.shadowBlur = 5;
-        context.fill();
-      }
-      context.shadowBlur = 0;
+      paintFlakes();
 
-      while (flakes.length < Math.min(90, Math.max(28, Math.round(width / 20)))) {
+      const flakeCount = reducedMotion
+        ? Math.min(24, Math.max(16, Math.round(width / 60)))
+        : Math.min(90, Math.max(28, Math.round(width / 20)));
+      while (flakes.length < flakeCount) {
         flakes.push(createFlake());
       }
       animationFrame = window.requestAnimationFrame(draw);
